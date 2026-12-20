@@ -1,0 +1,9 @@
+{
+  "_comment": "NFR13 - moderation word list (matched case-insensitively as whole words or word stems). Extend per language as needed.",
+  "stems": [
+    "fuck", "shit", "bitch", "cunt", "asshole", "bastard", "dick", "slut", "whore", "retard", "faggot", "nigger",
+    "kurw", "chuj", "pierdol", "jeban", "pizd", "skurwysyn", "cwel", "pedał", "debil",
+    "scheiße", "arschloch", "hurensohn", "putain", "merde", "connard", "salope", "puta", "mierda", "cabrón", "cazzo", "stronzo", "сука", "блядь", "хуй"
+  ],
+  "phrases": ["kill yourself", "kys", "zabij się", "go die"]
+}

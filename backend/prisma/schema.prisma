@@ -1,0 +1,113 @@
+// The Clothing Choice Advice System - data model
+// ACT-001/ACT-002 -> User (one account, both roles, FR01)
+// OBJ-001 -> Query, OBJ-002 -> Recommendation, OBJ-003 -> AiEvaluation
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "linux-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AnswerType {
+  STARS
+  LIKE
+}
+
+enum QueryStatus {
+  WAITING      // no rating yet, waiting time running
+  ANSWERED     // at least one human rating
+  AI_EVALUATED // waiting time expired without human rating, AI evaluation added
+}
+
+model User {
+  id             String   @id @default(uuid())
+  email          String   @unique
+  passwordHash   String
+  username       String
+  country        String // ISO 3166-1 alpha-2
+  languages      String[] // ISO 639-1 codes, at least one (FR02)
+  available      Boolean  @default(false) // availability switch (FR02)
+  priorityPoints Int      @default(0) // FR08
+  createdAt      DateTime @default(now())
+
+  queries         Query[]
+  recommendations Recommendation[]
+  reports         Report[]
+  pointsLedger    PointsEntry[]
+}
+
+model Query {
+  id             String      @id @default(uuid())
+  authorId       String
+  author         User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  photoPath      String // file name inside the uploads volume
+  description    String? // max 200 chars
+  language       String // ISO 639-1 code or "any"
+  answerType     AnswerType  @default(STARS)
+  waitingMinutes Int // 5, 10 or 15 (configurable, NFR14)
+  priority       Int         @default(0) // snapshot of the author's priority points
+  status         QueryStatus @default(WAITING)
+  createdAt      DateTime    @default(now())
+  deadlineAt     DateTime
+  aiProcessedAt  DateTime?
+
+  recommendations Recommendation[]
+  aiEvaluations   AiEvaluation[]
+
+  @@index([createdAt])
+  @@index([status, deadlineAt])
+}
+
+model Recommendation {
+  id        String   @id @default(uuid())
+  queryId   String
+  query     Query    @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  advisorId String
+  advisor   User     @relation(fields: [advisorId], references: [id], onDelete: Cascade)
+  rating    Int? // STARS: 1..5, LIKE: 1 = like, 0 = dislike
+  comment   String? // max 200 chars, not for language "any"
+  hidden    Boolean  @default(false) // hidden after moderation reports (NFR13)
+  createdAt DateTime @default(now())
+
+  reports Report[]
+
+  @@unique([queryId, advisorId]) // one rating per Advisor per query (FR05)
+}
+
+model AiEvaluation {
+  id        String   @id @default(uuid())
+  queryId   String
+  query     Query    @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  rating    Int
+  advice    String
+  source    String // service id, e.g. "claude:claude-opus-5-5" or "mock"
+  isAi      Boolean  @default(true) // AI notification flag (OBJ-003)
+  createdAt DateTime @default(now())
+}
+
+model Report {
+  id               String         @id @default(uuid())
+  recommendationId String
+  recommendation   Recommendation @relation(fields: [recommendationId], references: [id], onDelete: Cascade)
+  reporterId       String
+  reporter         User           @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+
+  @@unique([recommendationId, reporterId])
+}
+
+model PointsEntry {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount       Int
+  reason       String
+  sourceUserId String? // author of the rated query - used to detect coordinated farming (NFR12)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+}

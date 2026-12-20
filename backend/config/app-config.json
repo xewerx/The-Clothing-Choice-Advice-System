@@ -1,0 +1,32 @@
+{
+  "_comment": "NFR14 - runtime configuration. The backend reloads this file automatically when it changes; no rebuild needed.",
+  "waitingTimesMinutes": [5, 10, 15],
+  "defaultWaitingMinutes": 10,
+  "descriptionMaxLength": 200,
+  "commentMaxLength": 200,
+  "feed": {
+    "baseWindowMinutes": 60,
+    "bonusMinutesPerPriorityPoint": 1,
+    "maxBonusMinutes": 120,
+    "maxItems": 50
+  },
+  "matchingWeights": {
+    "languageMatch": 100,
+    "sameCountry": 50,
+    "authorPriorityPoint": 1,
+    "maxPriorityBonus": 200
+  },
+  "points": {
+    "perRating": 1,
+    "bonusForComment": 1,
+    "dailyCap": 50,
+    "maxPerAuthorPerDay": 10,
+    "minSecondsBetweenRatings": 5
+  },
+  "ai": {
+    "evaluationsCount": 3,
+    "sweepIntervalSeconds": 10
+  },
+  "languages": ["en", "pl", "de", "fr", "es", "it", "uk", "pt", "nl", "cs"],
+  "countries": ["PL", "GB", "US", "DE", "FR", "ES", "IT", "UA", "PT", "NL", "CZ", "IE", "CA", "AT", "BE", "CH", "SE", "NO"]
+}
